@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>庫存查詢</title>
+  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f2f3f5;
+      --line: #eceef1;
+      --line-soft: #f3f4f6;
+      --text: #111827;
+      --text-sub: #6b7280;
+      --text-muted: #9ca3af;
+      --accent: #06c755;
+      --accent-active: #05b34c;
+      --danger: #dc2626;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100%;
+    }
+
+    .app {
+      max-width: 640px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding-bottom: calc(28px + var(--safe-bottom));
+    }
+
+    /* Sticky Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: calc(10px + var(--safe-top)) 16px 8px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      width: 17px;
+      height: 17px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 38px 0 38px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 16px; /* 維持 16px 避免 iOS 聚焦自動放大 */
+      line-height: 1.2;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      background: #ebedf0;
+    }
+
+    .search-input::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 6px;
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--text-muted);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .clear-btn.visible {
+      display: flex;
+    }
+
+    .clear-btn:active {
+      background: rgba(0, 0, 0, 0.06);
+      color: var(--text-sub);
+    }
+
+    /* Meta bar */
+    .meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      min-height: 20px;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .meta-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .refresh-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-sub);
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .refresh-btn:active {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .refresh-btn.spinning svg {
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .meta-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: var(--surface);
+      border-radius: 7px;
+      padding: 2px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      line-height: 1.4;
+      font-family: inherit;
+    }
+
+    .tab-btn.active {
+      background: var(--bg);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Demo notice */
+    .demo-banner {
+      display: none;
+      padding: 7px 16px;
+      font-size: 12px;
+      color: var(--text-sub);
+      background: #f9fafb;
+      border-bottom: 1px solid var(--line);
+      text-align: center;
+    }
+
+    .demo-banner.visible {
+      display: block;
+    }
+
+    /* List */
+    .list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .item {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line-soft);
+      cursor: pointer;
+      transition: background-color 0.1s ease;
+    }
+
+    .item:active {
+      background: #f9fafb;
+    }
+
+    .item-row-1 {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .part-no {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: 0.01em;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+      line-height: 1.35;
+    }
+
+    .qty {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+      line-height: 1.35;
+      min-width: 24px;
+      text-align: right;
+    }
+
+    .qty.zero {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .item-row-2 {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 2px;
+    }
+
+    .part-name {
+      font-size: 13px;
+      color: var(--text-sub);
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .item.expanded .part-name {
+      white-space: normal;
+      overflow: visible;
+      color: #4b5563;
+    }
+
+    .sub-qty {
+      font-size: 11px;
+      color: var(--text-sub);
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .detail {
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--line);
+    }
+
+    .item.expanded .detail {
+      display: block;
+    }
+
+    .spec-text {
+      font-size: 13px;
+      color: #374151;
+      line-height: 1.5;
+      white-space: pre-line;
+      word-break: break-word;
+      margin: 0;
+    }
+
+    .detail-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .detail-note {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .copy-btn {
+      border: none;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+      margin-left: auto;
+    }
+
+    .copy-btn:active {
+      background: #e5e7eb;
+    }
+
+    /* Section divider (for consignment-only matches during search) */
+    .section-divider {
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      background: #f9fafb;
+      border-bottom: 1px solid var(--line);
+    }
+
+    /* Load more */
+    .load-more-wrap {
+      padding: 16px;
+      text-align: center;
+    }
+
+    .load-more-btn {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text-sub);
+      font-size: 13px;
+      padding: 8px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .load-more-btn:active {
+      background: var(--surface);
+    }
+
+    /* Empty / Error state */
+    .state-box {
+      padding: 64px 24px;
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .state-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0 0 6px;
+    }
+
+    .state-btn {
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    /* Skeleton */
+    .skeleton-item {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .skel-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .skel-bar {
+      height: 14px;
+      border-radius: 4px;
+      background: #f0f1f3;
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+
+    .skel-bar.sub {
+      height: 11px;
+      margin-top: 7px;
+      background: #f5f6f8;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    /* Auth / Unlock screen */
+    .auth-screen {
+      display: none;
+      max-width: 360px;
+      margin: 0 auto;
+      padding: calc(88px + var(--safe-top)) 24px calc(32px + var(--safe-bottom));
+      text-align: center;
+    }
+
+    .auth-screen.visible {
+      display: block;
+    }
+
+    .auth-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0 0 6px;
+      color: var(--text);
+    }
+
+    .auth-desc {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin: 0 0 24px;
+      line-height: 1.5;
+    }
+
+    .auth-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      font-size: 16px;
+      color: var(--text);
+      outline: none;
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
+
+    .auth-input:focus {
+      border-color: var(--accent);
+      background: var(--bg);
+    }
+
+    .auth-btn {
+      width: 100%;
+      height: 44px;
+      margin-top: 12px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .auth-btn:active {
+      background: var(--accent-active);
+    }
+
+    .auth-btn:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    .auth-error {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--danger);
+      min-height: 18px;
+      line-height: 1.4;
+    }
+
+    .uid-box {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface);
+      font-size: 12px;
+      color: var(--text-sub);
+      word-break: break-all;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(24px + var(--safe-bottom));
+      transform: translate(-50%, 12px);
+      background: rgba(17, 24, 39, 0.9);
+      color: #ffffff;
+      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 50;
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- 內部驗證畫面 -->
+  <main id="authScreen" class="auth-screen" aria-live="polite">
+    <h1 class="auth-title">庫存查詢</h1>
+    <p id="authDesc" class="auth-desc">請輸入內部通關碼（僅需輸入一次）</p>
+    <form id="authForm">
+      <input
+        id="authInput"
+        class="auth-input"
+        type="password"
+        placeholder="請輸入通關碼"
+        autocomplete="current-password"
+        enterkeyhint="go"
+      />
+      <button id="authBtn" class="auth-btn" type="submit">進入查詢</button>
+    </form>
+    <div id="authUidWrap" class="hidden">
+      <div id="authUidText" class="uid-box"></div>
+      <button id="copyUidBtn" class="state-btn" type="button">複製我的 LINE ID</button>
+    </div>
+    <div id="authError" class="auth-error"></div>
+  </main>
+
+  <!-- 主畫面 -->
+  <div id="mainApp" class="app hidden">
+    <header class="header">
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          id="searchInput"
+          class="search-input"
+          type="search"
+          inputmode="search"
+          enterkeyhint="search"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="輸入料號或車型..."
+          aria-label="搜尋料號或車型"
+        />
+        <button id="clearBtn" class="clear-btn" type="button" aria-label="清除搜尋">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="meta-bar">
+        <div class="meta-left">
+          <span id="updateLabel">載入中...</span>
+          <button id="refreshBtn" class="refresh-btn" type="button" title="重新抓取最新庫存" aria-label="重新整理">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+              <polyline points="21 3 21 9 15 9"></polyline>
+            </svg>
+          </button>
+        </div>
+        <div class="meta-right">
+          <div id="warehouseTabs" class="tabs hidden" role="tablist" aria-label="倉庫切換">
+            <button class="tab-btn active" type="button" data-tab="main" role="tab" aria-selected="true">主倉</button>
+            <button class="tab-btn" type="button" data-tab="consign" role="tab" aria-selected="false">寄庫</button>
+          </div>
+          <span id="countLabel"></span>
+        </div>
+      </div>
+    </header>
+
+    <div id="demoBanner" class="demo-banner">預覽模式（範例資料）— 尚未填入 Apps Script 網址</div>
+
+    <main id="contentArea"></main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /**
+     * ========== 部署前只需修改這兩行 ==========
+     * 1. GAS_API_URL：貼上 Google Apps Script 部署後的「網頁應用程式網址」（結尾為 /exec）
+     * 2. LIFF_ID：貼上 LINE Developers 建立的 LIFF ID（例如 1234567890-AbCdEfGh）
+     * 注意：請勿把通關碼或任何密碼寫在這裡！
+     */
+    const CONFIG = {
+      GAS_API_URL: '',
+      LIFF_ID: '',
+    };
+
+    const STORAGE_KEY = 'fi_stock_access_key_v1';
+    const PAGE_SIZE = 80;
+
+    // 僅在尚未填入 GAS_API_URL 時顯示的虛構範例資料（不含任何實際公司庫存）
+    const DEMO_PAYLOAD = {
+      ok: true,
+      u: '2026/12/14',
+      f: '17:00',
+      m: [
+        { p: 'DEMO-101FC', n: '外徑101.6mm 鍛造碳纖維素材', s: '外徑101.6mm 單邊厚3.2mm 長130mm\n鍛造碳纖維素材', q: 120 },
+        { p: 'DEMO-A4B9-CAT200', n: 'Sport 200 Cell Downpipe', s: 'Audi A4/A5 2.0T FWD (B9) | 2017+\nAudi A4/A5 2.0T Quattro (B9) | 2017+', q: 2 },
+        { p: 'DEMO-RS3-2CAT200', n: 'Sport 200 Cell Downpipe', s: 'Audi RS3 (8V) Sportback | 2015+', q: 1 },
+        { p: 'DEMO-RS3-2NCAT', n: 'Catless Front Pipe', s: 'Audi RS3 Sportback Facelift (8V.2) | 2018-2021', q: 4 },
+        { p: 'DEMO-RS3-CBOE', n: 'Mid Pipe + Valvetronic Muffler', s: 'Audi RS3 Sportback (8Y) (OPF) | 2021+', q: 3 },
+        { p: 'DEMO-RS3-NCAT', n: 'Catless Downpipe', s: 'Audi RS3 (8V) Sportback | 2015+', q: 2 },
+        { p: 'DEMO-G87-CBE', n: 'Valvetronic Catback System', s: 'BMW G87 M2 | 3.0T S58 | 2023+', q: 5 },
+        { p: 'DEMO-RING-WHT', n: 'Aluminum Alloy Ring - Gloss White', s: 'Aluminum Alloy Ring - Gloss White\n遙控器外框 - 範例白色', q: 18 },
+      ],
+      c: [
+        { p: 'DEMO-RS3-NCAT', n: 'Catless Downpipe', s: 'Audi RS3 (8V) Sportback | 2015+', q: 1 },
+        { p: 'DEMO-992-GT3-CBE', n: 'Valvetronic Muffler', s: 'Porsche 992 GT3 | 4.0L | 2021+', q: 1 },
+      ],
+    };
+
+    const state = {
+      mainItems: [],
+      consignItems: [],
+      consignMap: new Map(),
+      updatedDate: '',
+      fetchedAt: '',
+      activeTab: 'main',
+      query: '',
+      expandedKeys: new Set(),
+      visibleCount: PAGE_SIZE,
+      idToken: '',
+      accessKey: '',
+      loading: false,
+      observer: null,
+      toastTimer: null,
+    };
+
+    const els = {
+      authScreen: document.getElementById('authScreen'),
+      authDesc: document.getElementById('authDesc'),
+      authForm: document.getElementById('authForm'),
+      authInput: document.getElementById('authInput'),
+      authBtn: document.getElementById('authBtn'),
+      authUidWrap: document.getElementById('authUidWrap'),
+      authUidText: document.getElementById('authUidText'),
+      copyUidBtn: document.getElementById('copyUidBtn'),
+      authError: document.getElementById('authError'),
+      mainApp: document.getElementById('mainApp'),
+      searchInput: document.getElementById('searchInput'),
+      clearBtn: document.getElementById('clearBtn'),
+      updateLabel: document.getElementById('updateLabel'),
+      refreshBtn: document.getElementById('refreshBtn'),
+      warehouseTabs: document.getElementById('warehouseTabs'),
+      countLabel: document.getElementById('countLabel'),
+      demoBanner: document.getElementById('demoBanner'),
+      contentArea: document.getElementById('contentArea'),
+      toast: document.getElementById('toast'),
+    };
+
+    function flattenText(str) {
+      return String(str || '').toLowerCase().replace(/[\s\-_\/]+/g, '');
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function indexItems(rawList, source) {
+      return (rawList || []).map(function (item, idx) {
+        const p = String(item.p || '');
+        const n = String(item.n || '');
+        const s = String(item.s || '');
+        const q = Number(item.q || 0);
+        const pLow = p.toLowerCase();
+        const pFlat = flattenText(p);
+        const nLow = n.toLowerCase();
+        const sLow = s.toLowerCase();
+        const allLow = pLow + ' ' + nLow + ' ' + sLow;
+        return {
+          key: source + ':' + idx + ':' + p,
+          source: source,
+          idx: idx,
+          p: p,
+          n: n,
+          s: s,
+          q: q,
+          pLow: pLow,
+          pFlat: pFlat,
+          allLow: allLow,
+          allFlat: flattenText(allLow),
+        };
+      });
+    }
+
+    function applyPayload(data) {
+      state.updatedDate = data.u || '';
+      state.fetchedAt = data.f || '';
+      state.mainItems = indexItems(data.m, 'm');
+      state.consignItems = indexItems(data.c, 'c');
+
+      state.consignMap = new Map();
+      for (const item of state.consignItems) {
+        const k = item.pFlat;
+        state.consignMap.set(k, (state.consignMap.get(k) || 0) + item.q);
+      }
+
+      els.warehouseTabs.classList.toggle('hidden', state.consignItems.length === 0);
+      if (state.consignItems.length === 0) {
+        state.activeTab = 'main';
+      }
+
+      if (state.updatedDate) {
+        els.updateLabel.textContent = '更新 ' + state.updatedDate;
+      } else if (state.fetchedAt) {
+        els.updateLabel.textContent = '同步 ' + state.fetchedAt;
+      } else {
+        els.updateLabel.textContent = '已同步';
+      }
+
+      state.visibleCount = PAGE_SIZE;
+      renderList();
+    }
+
+    function filterAndRank(items, query) {
+      const trimmed = query.trim().toLowerCase();
+      if (!trimmed) return items;
+
+      const tokens = trimmed.split(/\s+/).filter(Boolean);
+      const tokenPairs = tokens.map(function (t) {
+        return { raw: t, flat: flattenText(t) };
+      });
+      const qFlat = flattenText(trimmed);
+
+      const matched = [];
+      for (const item of items) {
+        let ok = true;
+        let allInPart = true;
+        for (const tp of tokenPairs) {
+          const hitAll = item.allLow.includes(tp.raw) || (tp.flat && item.allFlat.includes(tp.flat));
+          if (!hitAll) {
+            ok = false;
+            break;
+          }
+          const hitPart = item.pLow.includes(tp.raw) || (tp.flat && item.pFlat.includes(tp.flat));
+          if (!hitPart) {
+            allInPart = false;
+          }
+        }
+        if (!ok) continue;
+
+        let rank = 4;
+        if (qFlat && item.pFlat === qFlat) {
+          rank = 0;
+        } else if ((qFlat && item.pFlat.startsWith(qFlat)) || item.pLow.startsWith(trimmed)) {
+          rank = 1;
+        } else if (allInPart) {
+          rank = 2;
+        } else {
+          const first = tokenPairs[0];
+          if (item.pLow.includes(first.raw) || (first.flat && item.pFlat.includes(first.flat))) {
+            rank = 3;
+          }
+        }
+        matched.push({ item: item, rank: rank });
+      }
+
+      matched.sort(function (a, b) {
+        if (a.rank !== b.rank) return a.rank - b.rank;
+        return a.item.idx - b.item.idx;
+      });
+
+      return matched.map(function (m) { return m.item; });
+    }
+
+    function buildRowHtml(item, showConsignSub) {
+      const expanded = state.expandedKeys.has(item.key);
+      const primarySub = item.n || (item.s ? item.s.split('\n')[0] : '');
+      const consignQty = showConsignSub ? (state.consignMap.get(item.pFlat) || 0) : 0;
+
+      // 避免 B 欄與 C 欄幾乎相同時重複顯示兩次
+      const sameSpec = !item.s || flattenText(item.s) === flattenText(item.n);
+      const specHtml = sameSpec
+        ? ''
+        : '<p class="spec-text">' + escapeHtml(item.s) + '</p>';
+
+      const qtyText = Number.isFinite(item.q) ? item.q.toLocaleString('en-US') : '0';
+      const qtyClass = item.q <= 0 ? 'qty zero' : 'qty';
+      const subQtyHtml = consignQty > 0
+        ? '<span class="sub-qty">寄庫 ' + consignQty.toLocaleString('en-US') + '</span>'
+        : '';
+
+      const detailNote = item.source === 'c'
+        ? '寄庫倉'
+        : (consignQty > 0 ? '另於寄庫倉有 ' + consignQty.toLocaleString('en-US') : '');
+
+      return (
+        '<li class="item' + (expanded ? ' expanded' : '') + '" data-key="' + escapeHtml(item.key) + '">' +
+          '<div class="item-row-1">' +
+            '<span class="part-no">' + escapeHtml(item.p) + '</span>' +
+            '<span class="' + qtyClass + '">' + qtyText + '</span>' +
+          '</div>' +
+          '<div class="item-row-2">' +
+            '<span class="part-name">' + escapeHtml(primarySub) + '</span>' +
+            subQtyHtml +
+          '</div>' +
+          '<div class="detail">' +
+            specHtml +
+            '<div class="detail-actions">' +
+              (detailNote ? '<span class="detail-note">' + escapeHtml(detailNote) + '</span>' : '') +
+              '<button class="copy-btn" type="button" data-copy="' + escapeHtml(item.p) + '">複製料號</button>' +
+            '</div>' +
+          '</div>' +
+        '</li>'
+      );
+    }
+
+    function disconnectObserver() {
+      if (state.observer) {
+        state.observer.disconnect();
+        state.observer = null;
+      }
+    }
+
+    function renderList() {
+      disconnectObserver();
+
+      const hasQuery = state.query.trim().length > 0;
+      const isMain = state.activeTab === 'main';
+      const baseList = isMain ? state.mainItems : state.consignItems;
+      const results = filterAndRank(baseList, state.query);
+
+      // 在「主倉」搜尋時，若某料號僅存在寄庫倉，於下方補充顯示避免漏看
+      let extraConsign = [];
+      if (isMain && hasQuery && state.consignItems.length > 0) {
+        const mainKeys = new Set(results.map(function (it) { return it.pFlat; }));
+        extraConsign = filterAndRank(state.consignItems, state.query).filter(function (it) {
+          return !mainKeys.has(it.pFlat);
+        });
+      }
+
+      const totalCount = results.length + extraConsign.length;
+      els.countLabel.textContent = totalCount + ' 筆';
+
+      if (totalCount === 0) {
+        els.contentArea.innerHTML =
+          '<div class="state-box">' +
+            '<p class="state-title">' + (hasQuery ? '找不到符合的庫存' : '目前沒有資料') + '</p>' +
+            '<p>' + (hasQuery ? '可試着少打幾個字或省略連字號（例如 rs3 ncat）' : '請確認試算表內是否有庫存資料') + '</p>' +
+          '</div>';
+        return;
+      }
+
+      const slice = results.slice(0, state.visibleCount);
+      let html = '<ul class="list">';
+      for (const item of slice) {
+        html += buildRowHtml(item, isMain);
+      }
+      html += '</ul>';
+
+      const remaining = results.length - slice.length;
+      if (remaining > 0) {
+        html +=
+          '<div id="loadMoreWrap" class="load-more-wrap">' +
+            '<button id="loadMoreBtn" class="load-more-btn" type="button">顯示更多（剩餘 ' + remaining + ' 筆）</button>' +
+          '</div>';
+      }
+
+      if (extraConsign.length > 0) {
+        html += '<div class="section-divider">寄庫倉（僅寄庫有貨）</div><ul class="list">';
+        for (const item of extraConsign) {
+          html += buildRowHtml(item, false);
+        }
+        html += '</ul>';
+      }
+
+      els.contentArea.innerHTML = html;
+
+      const sentinel = document.getElementById('loadMoreWrap');
+      if (sentinel && 'IntersectionObserver' in window) {
+        state.observer = new IntersectionObserver(function (entries) {
+          if (entries[0] && entries[0].isIntersecting) {
+            state.visibleCount += PAGE_SIZE;
+            renderList();
+          }
+        }, { rootMargin: '240px' });
+        state.observer.observe(sentinel);
+      }
+    }
+
+    function renderSkeleton() {
+      disconnectObserver();
+      const widths = [
+        ['48%', '68%'], ['56%', '54%'], ['42%', '72%'], ['52%', '60%'],
+        ['46%', '66%'], ['58%', '50%'], ['44%', '70%'], ['50%', '62%'],
+      ];
+      els.contentArea.innerHTML = widths.map(function (w) {
+        return (
+          '<div class="skeleton-item">' +
+            '<div class="skel-row">' +
+              '<div class="skel-bar" style="width:' + w[0] + '"></div>' +
+              '<div class="skel-bar" style="width:28px"></div>' +
+            '</div>' +
+            '<div class="skel-bar sub" style="width:' + w[1] + '"></div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function renderError(msg) {
+      disconnectObserver();
+      els.countLabel.textContent = '';
+      els.updateLabel.textContent = '載入失敗';
+      els.contentArea.innerHTML =
+        '<div class="state-box">' +
+          '<p class="state-title">無法讀取庫存資料</p>' +
+          '<p>' + escapeHtml(msg) + '</p>' +
+          '<button id="retryBtn" class="state-btn" type="button">重新嘗試</button>' +
+        '</div>';
+    }
+
+    function showAuth(opts) {
+      els.mainApp.classList.add('hidden');
+      els.authScreen.classList.add('visible');
+      els.authError.textContent = opts.error || '';
+
+      if (opts.mode === 'forbidden') {
+        els.authForm.classList.add('hidden');
+        els.authDesc.textContent = '此 LINE 帳號尚未開通查閱權限，請將下方 ID 提供給管理員加入白名單。';
+        els.authUidWrap.classList.remove('hidden');
+        els.authUidText.textContent = opts.userId || '';
+      } else if (opts.mode === 'message') {
+        els.authForm.classList.add('hidden');
+        els.authUidWrap.classList.add('hidden');
+        els.authDesc.textContent = opts.desc || '無法存取此頁面。';
+      } else {
+        els.authForm.classList.remove('hidden');
+        els.authUidWrap.classList.add('hidden');
+        els.authDesc.textContent = '請輸入內部通關碼（僅需輸入一次）';
+      }
+    }
+
+    function showMain() {
+      els.authScreen.classList.remove('visible');
+      els.mainApp.classList.remove('hidden');
+    }
+
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add('visible');
+      clearTimeout(state.toastTimer);
+      state.toastTimer = setTimeout(function () {
+        els.toast.classList.remove('visible');
+      }, 1400);
+    }
+
+    async function copyText(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          showToast('已複製 ' + text);
+          return;
+        }
+      } catch (_) {}
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('已複製 ' + text);
+      } catch (_) {
+        showToast('複製失敗，請長按料號手動複製');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function saveKey(k) {
+      try { localStorage.setItem(STORAGE_KEY, k); } catch (_) {}
+    }
+
+    function loadKey() {
+      try { return localStorage.getItem(STORAGE_KEY) || ''; } catch (_) { return ''; }
+    }
+
+    function clearKey() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+    }
+
+    async function fetchInventory(force, fromAuthForm) {
+      if (state.loading) return;
+      state.loading = true;
+      els.refreshBtn.classList.add('spinning');
+      els.authBtn.disabled = true;
+
+      if (!fromAuthForm) {
+        if (state.mainItems.length === 0) {
+          renderSkeleton();
+        } else if (force) {
+          els.updateLabel.textContent = '更新中...';
+        }
+      }
+
+      try {
+        const res = await fetch(CONFIG.GAS_API_URL.trim(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            key: state.accessKey,
+            idToken: state.idToken,
+            force: Boolean(force),
+          }),
+          redirect: 'follow',
+        });
+
+        const rawText = await res.text();
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch (_) {
+          throw new Error('後端回應格式異常，請確認 Apps Script 部署權限已設為「所有人」，且網址正確。');
+        }
+
+        if (!data.ok) {
+          if (data.code === 'UNAUTHORIZED') {
+            clearKey();
+            state.accessKey = '';
+            showAuth({ mode: 'passcode', error: fromAuthForm ? data.message : '' });
+            return;
+          }
+          if (data.code === 'FORBIDDEN') {
+            showAuth({ mode: 'forbidden', userId: data.userId || '' });
+            return;
+          }
+          if (data.code === 'NOT_CONFIGURED' || data.code === 'LINE_REQUIRED') {
+            showAuth({ mode: 'message', desc: data.message });
+            return;
+          }
+          throw new Error(data.message || '讀取失敗');
+        }
+
+        if (state.accessKey) {
+          saveKey(state.accessKey);
+        }
+        showMain();
+        applyPayload(data);
+        if (force) {
+          showToast('已更新至最新庫存');
+        }
+      } catch (err) {
+        const msg = err && err.message ? err.message : '網路連線異常';
+        if (fromAuthForm) {
+          els.authError.textContent = msg;
+        } else {
+          showMain();
+          renderError(msg);
+        }
+      } finally {
+        state.loading = false;
+        els.refreshBtn.classList.remove('spinning');
+        els.authBtn.disabled = false;
+      }
+    }
+
+    async function initLiff() {
+      const liffId = (CONFIG.LIFF_ID || '').trim();
+      if (!liffId || typeof window.liff === 'undefined') return;
+      try {
+        await window.liff.init({ liffId: liffId });
+        if (window.liff.isLoggedIn()) {
+          state.idToken = window.liff.getIDToken() || '';
+        }
+      } catch (_) {
+        // 於一般瀏覽器測試或尚未設定完成時略過，改走通關碼模式
+      }
+    }
+
+    function bindEvents() {
+      let inputTimer = null;
+      els.searchInput.addEventListener('input', function () {
+        const val = els.searchInput.value;
+        els.clearBtn.classList.toggle('visible', val.length > 0);
+        clearTimeout(inputTimer);
+        inputTimer = setTimeout(function () {
+          state.query = val;
+          state.visibleCount = PAGE_SIZE;
+          renderList();
+        }, 60);
+      });
+
+      els.searchInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          els.searchInput.blur(); // 手機按下搜尋鍵收起鍵盤，方便看結果
+        }
+      });
+
+      els.clearBtn.addEventListener('click', function () {
+        els.searchInput.value = '';
+        els.clearBtn.classList.remove('visible');
+        state.query = '';
+        state.visibleCount = PAGE_SIZE;
+        renderList();
+        els.searchInput.focus();
+      });
+
+      els.refreshBtn.addEventListener('click', function () {
+        if (!CONFIG.GAS_API_URL.trim()) {
+          applyPayload(DEMO_PAYLOAD);
+          showToast('預覽模式（範例資料）');
+          return;
+        }
+        fetchInventory(true, false);
+      });
+
+      els.warehouseTabs.addEventListener('click', function (e) {
+        const btn = e.target.closest('.tab-btn');
+        if (!btn) return;
+        const tab = btn.dataset.tab;
+        if (tab === state.activeTab) return;
+        state.activeTab = tab;
+        state.visibleCount = PAGE_SIZE;
+        els.warehouseTabs.querySelectorAll('.tab-btn').forEach(function (b) {
+          const active = b.dataset.tab === tab;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        renderList();
+      });
+
+      els.contentArea.addEventListener('click', function (e) {
+        const copyBtn = e.target.closest('.copy-btn');
+        if (copyBtn) {
+          e.stopPropagation();
+          copyText(copyBtn.dataset.copy || '');
+          return;
+        }
+        const loadMore = e.target.closest('#loadMoreBtn');
+        if (loadMore) {
+          state.visibleCount += PAGE_SIZE;
+          renderList();
+          return;
+        }
+        const retryBtn = e.target.closest('#retryBtn');
+        if (retryBtn) {
+          fetchInventory(true, false);
+          return;
+        }
+        const li = e.target.closest('.item');
+        if (li) {
+          const key = li.dataset.key;
+          if (state.expandedKeys.has(key)) {
+            state.expandedKeys.delete(key);
+            li.classList.remove('expanded');
+          } else {
+            state.expandedKeys.add(key);
+            li.classList.add('expanded');
+          }
+        }
+      });
+
+      els.authForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const val = els.authInput.value.trim();
+        if (!val) {
+          els.authError.textContent = '請輸入通關碼。';
+          return;
+        }
+        els.authError.textContent = '';
+        state.accessKey = val;
+        fetchInventory(false, true);
+      });
+
+      els.copyUidBtn.addEventListener('click', function () {
+        copyText(els.authUidText.textContent || '');
+      });
+    }
+
+    async function boot() {
+      bindEvents();
+      await initLiff();
+
+      if (!CONFIG.GAS_API_URL.trim()) {
+        els.demoBanner.classList.add('visible');
+        showMain();
+        applyPayload(DEMO_PAYLOAD);
+        return;
+      }
+
+      state.accessKey = loadKey();
+      showMain();
+      await fetchInventory(false, false);
+    }
+
+    boot();
+  </script>
+</body>
+</html>
