@@ -891,6 +891,7 @@
           <div id="warehouseTabs" class="tabs hidden" role="tablist" aria-label="倉庫切換">
             <button class="tab-btn active" type="button" data-tab="main" role="tab" aria-selected="true">主倉</button>
             <button class="tab-btn" type="button" data-tab="consign" role="tab" aria-selected="false">寄庫</button>
+            <button id="topHoldsBtn" class="tab-btn" type="button" style="background:var(--surface);color:var(--text);">留貨 (0)</button>
           </div>
           <span id="countLabel"></span>
         </div>
@@ -919,14 +920,14 @@
         </div>
         <div id="cartItemsWrap"></div>
         <label class="field-label">業務姓名</label>
-        <input id="salesInput" class="field-input" type="text" placeholder="例如：Daniel" />
+        <input id="salesInput" class="field-input" type="text" />
         <label class="field-label">客戶／訂單代碼</label>
-        <input id="custInput" class="field-input" type="text" placeholder="例如：SPT002 / ZRO" />
-        <label class="field-label">完整訂單品項（含需掛缺品項）</label>
-        <textarea id="noteInput" class="field-textarea" placeholder="例如：F30 340i B58 直通+中尾段+碳纖尾嘴（未加入上方的代表無現貨，請助理協助掛缺）"></textarea>
-        <label class="field-label">折扣／其他備註（選填）</label>
-        <input id="discountInput" class="field-input" type="text" placeholder="例如：35% 折扣" />
-        <button id="submitCartBtn" class="submit-green" type="button">確認留貨並複製下單文案</button>
+        <input id="custInput" class="field-input" type="text" />
+        <label class="field-label">完整訂單品項</label>
+        <textarea id="noteInput" class="field-textarea"></textarea>
+        <label class="field-label">折扣／備註</label>
+        <input id="discountInput" class="field-input" type="text" />
+        <button id="submitCartBtn" class="submit-green" type="button">確認留貨並複製文案</button>
       </div>
     </div>
 
@@ -1371,10 +1372,15 @@
 
     function updateCartBar() {
       const totalCart = state.cart.reduce(function (s, i) { return s + i.q; }, 0);
-      els.cartBar.classList.remove('hidden');
-      els.cartBarInfo.textContent = totalCart > 0
-        ? '留貨車 ' + totalCart + ' 件'
-        : '假日留貨 (' + state.holdItems.length + ')';
+      const topBtn = document.getElementById('topHoldsBtn');
+      if (topBtn) topBtn.textContent = '留貨 (' + state.holdItems.length + ')';
+
+      if (totalCart > 0) {
+        els.cartBar.classList.remove('hidden');
+        els.cartBarInfo.textContent = '留貨車 ' + totalCart + ' 件';
+      } else {
+        els.cartBar.classList.add('hidden');
+      }
     }
 
     function renderCartModal() {
@@ -1593,6 +1599,13 @@
       document.getElementById('closeHoldsBtn').addEventListener('click', function () {
         els.holdsModal.classList.add('hidden');
       });
+      const topHoldsBtn = document.getElementById('topHoldsBtn');
+      if (topHoldsBtn) {
+        topHoldsBtn.addEventListener('click', function () {
+          renderMyHoldsModal();
+          els.holdsModal.classList.remove('hidden');
+        });
+      }
 
       els.cartItemsWrap.addEventListener('click', function (e) {
         const dec = e.target.closest('[data-cart-dec]');
