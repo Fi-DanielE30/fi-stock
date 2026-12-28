@@ -1655,13 +1655,10 @@
 
           let msg = '【' + cust + ' 新下單｜' + sales + '】\n';
           if (note) msg += '完整品項：' + note + '\n';
-          if (discount) msg += '折扣／備註：' + discount + '\n';
+          if (discount) msg += '備註：' + discount + '\n';
           if (state.cart.length > 0) {
-            msg += '\n📦 系統已登記現貨留貨（' + data.time + '）：\n';
-            msg += state.cart.map(function (it) { return '• ' + it.p + ' x' + it.q; }).join('\n') + '\n';
-            msg += '⚠️ 未列於上方的品項代表無現貨，請助理協助掛缺。';
-          } else {
-            msg += '\n⚠️ 本單目前無現貨，請助理協助掛缺。';
+            msg += '\n留貨（' + data.time + '）：\n';
+            msg += state.cart.map(function (it) { return '- ' + it.p + ' x' + it.q; }).join('\n');
           }
 
           await copyText(msg, '留貨完成並已複製下單文案');
