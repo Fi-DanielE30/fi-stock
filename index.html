@@ -41,7 +41,7 @@
       max-width: 640px;
       margin: 0 auto;
       min-height: 100dvh;
-      padding-bottom: calc(28px + var(--safe-bottom));
+      padding-bottom: calc(88px + var(--safe-bottom));
     }
 
     /* Sticky Header */
@@ -79,7 +79,7 @@
       border-radius: 10px;
       background: var(--surface);
       color: var(--text);
-      font-size: 16px; /* 維持 16px 避免 iOS 聚焦自動放大 */
+      font-size: 16px;
       line-height: 1.2;
       outline: none;
       appearance: none;
@@ -301,12 +301,37 @@
       color: #4b5563;
     }
 
-    .sub-qty {
+    /* 狀態色標籤 */
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 5px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
       font-size: 11px;
-      color: var(--text-sub);
-      flex-shrink: 0;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 5px;
       font-variant-numeric: tabular-nums;
-      white-space: nowrap;
+    }
+
+    .badge-consign {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .badge-hold {
+      background: #fff7ed;
+      color: #c2410c;
+    }
+
+    .badge-short {
+      background: #fef2f2;
+      color: #dc2626;
     }
 
     .detail {
@@ -329,17 +354,44 @@
       margin: 0;
     }
 
+    .hold-list-mini {
+      margin: 8px 0 0;
+      padding: 6px 10px;
+      background: #f9fafb;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #374151;
+      line-height: 1.6;
+    }
+
+    .hold-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hold-line.over {
+      color: #dc2626;
+      font-weight: 600;
+    }
+
     .detail-actions {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-top: 8px;
+      margin-top: 10px;
     }
 
     .detail-note {
       font-size: 11px;
       color: var(--text-muted);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-left: auto;
     }
 
     .copy-btn {
@@ -348,18 +400,33 @@
       color: var(--text);
       font-size: 12px;
       font-weight: 500;
-      padding: 5px 10px;
+      padding: 6px 10px;
       border-radius: 6px;
       cursor: pointer;
       font-family: inherit;
-      margin-left: auto;
     }
 
     .copy-btn:active {
       background: #e5e7eb;
     }
 
-    /* Section divider (for consignment-only matches during search) */
+    .cart-add-btn {
+      border: 1px solid var(--accent);
+      background: #ffffff;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .cart-add-btn:active {
+      background: #ecfdf5;
+    }
+
+    /* Section divider */
     .section-divider {
       padding: 8px 16px;
       font-size: 12px;
@@ -538,11 +605,200 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
+    /* 底部浮動購物車條 */
+    .cart-bar {
+      position: fixed;
+      left: 50%;
+      bottom: calc(14px + var(--safe-bottom));
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 608px;
+      background: #111827;
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+      z-index: 35;
+    }
+
+    .cart-bar-info {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .cart-bar-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .cart-bar-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .cart-bar-btn.secondary {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+
+    .cart-bar-btn.primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    /* 底部滑出彈窗 */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.45);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 45;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 640px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 16px 16px 0 0;
+      padding: 16px 16px calc(20px + var(--safe-bottom));
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .modal-close {
+      border: none;
+      background: var(--surface);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin: 10px 0 4px;
+    }
+
+    .field-input, .field-textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      padding: 9px 12px;
+      font-size: 15px;
+      color: var(--text);
+      font-family: inherit;
+      outline: none;
+    }
+
+    .field-input:focus, .field-textarea:focus {
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    .field-textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .cart-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--line-soft);
+      font-size: 13px;
+    }
+
+    .qty-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-ctrl button {
+      width: 26px;
+      height: 26px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .submit-green {
+      width: 100%;
+      height: 44px;
+      margin-top: 14px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .submit-green:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    .my-hold-card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .cancel-hold-btn {
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #dc2626;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
     /* Toast */
     .toast {
       position: fixed;
       left: 50%;
-      bottom: calc(24px + var(--safe-bottom));
+      bottom: calc(74px + var(--safe-bottom));
       transform: translate(-50%, 12px);
       background: rgba(17, 24, 39, 0.9);
       color: #ffffff;
@@ -552,7 +808,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.18s ease, transform 0.18s ease;
-      z-index: 50;
+      z-index: 60;
       white-space: nowrap;
       max-width: calc(100vw - 32px);
       overflow: hidden;
@@ -644,50 +900,83 @@
     <div id="demoBanner" class="demo-banner">預覽模式（範例資料）— 尚未填入 Apps Script 網址</div>
 
     <main id="contentArea"></main>
+
+    <!-- 底部浮動購物車條 -->
+    <div id="cartBar" class="cart-bar hidden">
+      <div id="cartBarInfo" class="cart-bar-info">假日留貨 (0)</div>
+      <div class="cart-bar-actions">
+        <button id="openMyHoldsBtn" class="cart-bar-btn secondary" type="button">我的留貨</button>
+        <button id="openCartBtn" class="cart-bar-btn primary" type="button">登記/產文案</button>
+      </div>
+    </div>
+
+    <!-- 購物車彈窗 -->
+    <div id="cartModal" class="modal-mask hidden">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <h2 class="modal-title">假日留貨登記 & 產出下單文</h2>
+          <button id="closeCartBtn" class="modal-close" type="button">✕</button>
+        </div>
+        <div id="cartItemsWrap"></div>
+        <label class="field-label">業務姓名</label>
+        <input id="salesInput" class="field-input" type="text" placeholder="例如：Daniel" />
+        <label class="field-label">客戶／訂單代碼</label>
+        <input id="custInput" class="field-input" type="text" placeholder="例如：SPT002 / ZRO" />
+        <label class="field-label">完整訂單品項（含需掛缺品項）</label>
+        <textarea id="noteInput" class="field-textarea" placeholder="例如：F30 340i B58 直通+中尾段+碳纖尾嘴（未加入上方的代表無現貨，請助理協助掛缺）"></textarea>
+        <label class="field-label">折扣／其他備註（選填）</label>
+        <input id="discountInput" class="field-input" type="text" placeholder="例如：35% 折扣" />
+        <button id="submitCartBtn" class="submit-green" type="button">確認留貨並複製下單文案</button>
+      </div>
+    </div>
+
+    <!-- 我的留貨彈窗 -->
+    <div id="holdsModal" class="modal-mask hidden">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <h2 class="modal-title">假日留貨紀錄（可自助取消）</h2>
+          <button id="closeHoldsBtn" class="modal-close" type="button">✕</button>
+        </div>
+        <div id="myHoldsWrap"></div>
+      </div>
+    </div>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
-    /**
-     * ========== 部署前只需修改這兩行 ==========
-     * 1. GAS_API_URL：貼上 Google Apps Script 部署後的「網頁應用程式網址」（結尾為 /exec）
-     * 2. LIFF_ID：貼上 LINE Developers 建立的 LIFF ID（例如 1234567890-AbCdEfGh）
-     * 注意：請勿把通關碼或任何密碼寫在這裡！
-     */
     const CONFIG = {
       GAS_API_URL: 'https://script.google.com/macros/s/AKfycbwjrPJ1n1nKGSaRPfXsAVCsWbEzmtmyVzX2esJlWTzcITwBYeTauArH3e2rwIlT4rAy4w/exec',
       LIFF_ID: '2013226573-N9EvQoPt',
     };
 
     const STORAGE_KEY = 'fi_stock_access_key_v1';
+    const SALES_NAME_KEY = 'fi_sales_name';
     const PAGE_SIZE = 80;
 
-    // 僅在尚未填入 GAS_API_URL 時顯示的虛構範例資料（不含任何實際公司庫存）
     const DEMO_PAYLOAD = {
       ok: true,
       u: '2026/12/14',
       f: '17:00',
       m: [
         { p: 'DEMO-101FC', n: '外徑101.6mm 鍛造碳纖維素材', s: '外徑101.6mm 單邊厚3.2mm 長130mm\n鍛造碳纖維素材', q: 120 },
-        { p: 'DEMO-A4B9-CAT200', n: 'Sport 200 Cell Downpipe', s: 'Audi A4/A5 2.0T FWD (B9) | 2017+\nAudi A4/A5 2.0T Quattro (B9) | 2017+', q: 2 },
-        { p: 'DEMO-RS3-2CAT200', n: 'Sport 200 Cell Downpipe', s: 'Audi RS3 (8V) Sportback | 2015+', q: 1 },
-        { p: 'DEMO-RS3-2NCAT', n: 'Catless Front Pipe', s: 'Audi RS3 Sportback Facelift (8V.2) | 2018-2021', q: 4 },
-        { p: 'DEMO-RS3-CBOE', n: 'Mid Pipe + Valvetronic Muffler', s: 'Audi RS3 Sportback (8Y) (OPF) | 2021+', q: 3 },
-        { p: 'DEMO-RS3-NCAT', n: 'Catless Downpipe', s: 'Audi RS3 (8V) Sportback | 2015+', q: 2 },
-        { p: 'DEMO-G87-CBE', n: 'Valvetronic Catback System', s: 'BMW G87 M2 | 3.0T S58 | 2023+', q: 5 },
-        { p: 'DEMO-RING-WHT', n: 'Aluminum Alloy Ring - Gloss White', s: 'Aluminum Alloy Ring - Gloss White\n遙控器外框 - 範例白色', q: 18 },
+        { p: 'DEMO-A4B9-CAT200', n: 'Sport 200 Cell Downpipe', s: 'Audi A4/A5 2.0T FWD (B9) | 2017+', q: 2 },
+        { p: 'DEMO-RS3-NCAT', n: 'Catless Downpipe', s: 'Audi RS3 (8V) Sportback | 2015+', q: 1 },
       ],
       c: [
         { p: 'DEMO-RS3-NCAT', n: 'Catless Downpipe', s: 'Audi RS3 (8V) Sportback | 2015+', q: 1 },
-        { p: 'DEMO-992-GT3-CBE', n: 'Valvetronic Muffler', s: 'Porsche 992 GT3 | 4.0L | 2021+', q: 1 },
       ],
+      h: [],
     };
 
     const state = {
       mainItems: [],
       consignItems: [],
       consignMap: new Map(),
+      holdItems: [],
+      holdMap: new Map(),
+      cart: [],
+      salesName: (function () { try { return localStorage.getItem(SALES_NAME_KEY) || ''; } catch (_) { return ''; } })(),
       updatedDate: '',
       fetchedAt: '',
       activeTab: 'main',
@@ -721,6 +1010,12 @@
       demoBanner: document.getElementById('demoBanner'),
       contentArea: document.getElementById('contentArea'),
       toast: document.getElementById('toast'),
+      cartBar: document.getElementById('cartBar'),
+      cartBarInfo: document.getElementById('cartBarInfo'),
+      cartModal: document.getElementById('cartModal'),
+      cartItemsWrap: document.getElementById('cartItemsWrap'),
+      holdsModal: document.getElementById('holdsModal'),
+      myHoldsWrap: document.getElementById('myHoldsWrap'),
     };
 
     function flattenText(str) {
@@ -775,6 +1070,14 @@
         state.consignMap.set(k, (state.consignMap.get(k) || 0) + item.q);
       }
 
+      state.holdItems = Array.isArray(data.h) ? data.h : [];
+      state.holdMap = new Map();
+      for (const h of state.holdItems) {
+        const k = flattenText(h.p);
+        if (!state.holdMap.has(k)) state.holdMap.set(k, []);
+        state.holdMap.get(k).push(h);
+      }
+
       els.warehouseTabs.classList.toggle('hidden', state.consignItems.length === 0);
       if (state.consignItems.length === 0) {
         state.activeTab = 'main';
@@ -789,6 +1092,7 @@
       }
 
       state.visibleCount = PAGE_SIZE;
+      updateCartBar();
       renderList();
     }
 
@@ -808,29 +1112,19 @@
         let allInPart = true;
         for (const tp of tokenPairs) {
           const hitAll = item.allLow.includes(tp.raw) || (tp.flat && item.allFlat.includes(tp.flat));
-          if (!hitAll) {
-            ok = false;
-            break;
-          }
+          if (!hitAll) { ok = false; break; }
           const hitPart = item.pLow.includes(tp.raw) || (tp.flat && item.pFlat.includes(tp.flat));
-          if (!hitPart) {
-            allInPart = false;
-          }
+          if (!hitPart) allInPart = false;
         }
         if (!ok) continue;
 
         let rank = 4;
-        if (qFlat && item.pFlat === qFlat) {
-          rank = 0;
-        } else if ((qFlat && item.pFlat.startsWith(qFlat)) || item.pLow.startsWith(trimmed)) {
-          rank = 1;
-        } else if (allInPart) {
-          rank = 2;
-        } else {
+        if (qFlat && item.pFlat === qFlat) rank = 0;
+        else if ((qFlat && item.pFlat.startsWith(qFlat)) || item.pLow.startsWith(trimmed)) rank = 1;
+        else if (allInPart) rank = 2;
+        else {
           const first = tokenPairs[0];
-          if (item.pLow.includes(first.raw) || (first.flat && item.pFlat.includes(first.flat))) {
-            rank = 3;
-          }
+          if (item.pLow.includes(first.raw) || (first.flat && item.pFlat.includes(first.flat))) rank = 3;
         }
         matched.push({ item: item, rank: rank });
       }
@@ -848,18 +1142,37 @@
       const primarySub = item.n || (item.s ? item.s.split('\n')[0] : '');
       const consignQty = showConsignSub ? (state.consignMap.get(item.pFlat) || 0) : 0;
 
-      // 避免 B 欄與 C 欄幾乎相同時重複顯示兩次
+      const holdsForPart = state.holdMap.get(item.pFlat) || [];
+      const holdQty = holdsForPart.reduce(function (sum, h) { return sum + Number(h.q || 0); }, 0);
+      const isOver = holdQty > item.q;
+
+      let badgesHtml = '';
+      if (consignQty > 0) {
+        badgesHtml += '<span class="badge badge-consign">寄庫 ' + consignQty.toLocaleString('en-US') + '</span>';
+      }
+      if (holdQty > 0) {
+        badgesHtml += isOver
+          ? '<span class="badge badge-short">留貨 ' + holdQty + '（超額/需掛缺）</span>'
+          : '<span class="badge badge-hold">留貨 ' + holdQty + '</span>';
+      }
+
+      let holdDetailHtml = '';
+      if (holdsForPart.length > 0) {
+        let acc = 0;
+        holdDetailHtml = '<div class="hold-list-mini">' + holdsForPart.map(function (h, i) {
+          acc += Number(h.q || 0);
+          const overLine = acc > item.q;
+          return '<div class="hold-line' + (overLine ? ' over' : '') + '">' +
+            '<span>#' + (i + 1) + ' ' + escapeHtml(h.t) + '｜' + escapeHtml(h.u) + '（' + escapeHtml(h.cust) + '）</span>' +
+            '<span>x' + h.q + (overLine ? ' 轉缺件' : '') + '</span></div>';
+        }).join('') + '</div>';
+      }
+
       const sameSpec = !item.s || flattenText(item.s) === flattenText(item.n);
-      const specHtml = sameSpec
-        ? ''
-        : '<p class="spec-text">' + escapeHtml(item.s) + '</p>';
+      const specHtml = sameSpec ? '' : '<p class="spec-text">' + escapeHtml(item.s) + '</p>';
 
       const qtyText = Number.isFinite(item.q) ? item.q.toLocaleString('en-US') : '0';
       const qtyClass = item.q <= 0 ? 'qty zero' : 'qty';
-      const subQtyHtml = consignQty > 0
-        ? '<span class="sub-qty">寄庫 ' + consignQty.toLocaleString('en-US') + '</span>'
-        : '';
-
       const detailNote = item.source === 'c'
         ? '寄庫倉'
         : (consignQty > 0 ? '另於寄庫倉有 ' + consignQty.toLocaleString('en-US') : '');
@@ -872,13 +1185,17 @@
           '</div>' +
           '<div class="item-row-2">' +
             '<span class="part-name">' + escapeHtml(primarySub) + '</span>' +
-            subQtyHtml +
           '</div>' +
+          (badgesHtml ? '<div class="badge-row">' + badgesHtml + '</div>' : '') +
           '<div class="detail">' +
             specHtml +
+            holdDetailHtml +
             '<div class="detail-actions">' +
               (detailNote ? '<span class="detail-note">' + escapeHtml(detailNote) + '</span>' : '') +
-              '<button class="copy-btn" type="button" data-copy="' + escapeHtml(item.p) + '">複製料號</button>' +
+              '<div class="btn-row">' +
+                '<button class="copy-btn" type="button" data-copy="' + escapeHtml(item.p) + '">複製料號</button>' +
+                '<button class="cart-add-btn" type="button" data-add-part="' + escapeHtml(item.p) + '" data-add-name="' + escapeHtml(primarySub) + '">＋ 加入留貨</button>' +
+              '</div>' +
             '</div>' +
           '</div>' +
         '</li>'
@@ -900,7 +1217,6 @@
       const baseList = isMain ? state.mainItems : state.consignItems;
       const results = filterAndRank(baseList, state.query);
 
-      // 在「主倉」搜尋時，若某料號僅存在寄庫倉，於下方補充顯示避免漏看
       let extraConsign = [];
       if (isMain && hasQuery && state.consignItems.length > 0) {
         const mainKeys = new Set(results.map(function (it) { return it.pFlat; }));
@@ -1021,14 +1337,14 @@
       clearTimeout(state.toastTimer);
       state.toastTimer = setTimeout(function () {
         els.toast.classList.remove('visible');
-      }, 1400);
+      }, 1500);
     }
 
-    async function copyText(text) {
+    async function copyText(text, customMsg) {
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(text);
-          showToast('已複製 ' + text);
+          showToast(customMsg || ('已複製 ' + text));
           return;
         }
       } catch (_) {}
@@ -1042,23 +1358,59 @@
       ta.select();
       try {
         document.execCommand('copy');
-        showToast('已複製 ' + text);
+        showToast(customMsg || ('已複製 ' + text));
       } catch (_) {
-        showToast('複製失敗，請長按料號手動複製');
+        showToast('複製失敗，請手動複製');
       }
       document.body.removeChild(ta);
     }
 
-    function saveKey(k) {
-      try { localStorage.setItem(STORAGE_KEY, k); } catch (_) {}
+    function saveKey(k) { try { localStorage.setItem(STORAGE_KEY, k); } catch (_) {} }
+    function loadKey() { try { return localStorage.getItem(STORAGE_KEY) || ''; } catch (_) { return ''; } }
+    function clearKey() { try { localStorage.removeItem(STORAGE_KEY); } catch (_) {} }
+
+    function updateCartBar() {
+      const totalCart = state.cart.reduce(function (s, i) { return s + i.q; }, 0);
+      els.cartBar.classList.remove('hidden');
+      els.cartBarInfo.textContent = totalCart > 0
+        ? '留貨車 ' + totalCart + ' 件'
+        : '假日留貨 (' + state.holdItems.length + ')';
     }
 
-    function loadKey() {
-      try { return localStorage.getItem(STORAGE_KEY) || ''; } catch (_) { return ''; }
+    function renderCartModal() {
+      document.getElementById('salesInput').value = state.salesName;
+      if (state.cart.length === 0) {
+        els.cartItemsWrap.innerHTML = '<div style="font-size:13px;color:#6b7280;padding:8px 0;">未加入現貨料號（仍可直接在下方填寫需掛缺品項並產出文案）</div>';
+        return;
+      }
+      els.cartItemsWrap.innerHTML = state.cart.map(function (it, idx) {
+        return '<div class="cart-item-row">' +
+          '<div><strong>' + escapeHtml(it.p) + '</strong><div style="font-size:11px;color:#6b7280">' + escapeHtml(it.n) + '</div></div>' +
+          '<div class="qty-ctrl">' +
+            '<button type="button" data-cart-dec="' + idx + '">−</button>' +
+            '<span>' + it.q + '</span>' +
+            '<button type="button" data-cart-inc="' + idx + '">＋</button>' +
+          '</div></div>';
+      }).join('');
     }
 
-    function clearKey() {
-      try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+    function renderMyHoldsModal() {
+      if (state.holdItems.length === 0) {
+        els.myHoldsWrap.innerHTML = '<div style="font-size:13px;color:#6b7280;padding:16px 0;text-align:center;">目前沒有留貨紀錄</div>';
+        return;
+      }
+      els.myHoldsWrap.innerHTML = state.holdItems.map(function (h) {
+        return '<div class="my-hold-card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+            '<strong>' + escapeHtml(h.p) + ' ×' + h.q + '</strong>' +
+            '<button class="cancel-hold-btn" type="button" data-cancel-id="' + escapeHtml(h.id) + '" data-cancel-part="' + escapeHtml(h.p) + '">取消留貨</button>' +
+          '</div>' +
+          '<div style="color:#6b7280;font-size:12px;margin-top:4px;">' +
+            escapeHtml(h.t) + '｜' + escapeHtml(h.u) + '｜客戶：' + escapeHtml(h.cust) +
+          '</div>' +
+          (h.note ? '<div style="margin-top:4px;font-size:12px;color:#374151;">備註：' + escapeHtml(h.note) + '</div>' : '') +
+        '</div>';
+      }).join('');
     }
 
     async function fetchInventory(force, fromAuthForm) {
@@ -1068,11 +1420,8 @@
       els.authBtn.disabled = true;
 
       if (!fromAuthForm) {
-        if (state.mainItems.length === 0) {
-          renderSkeleton();
-        } else if (force) {
-          els.updateLabel.textContent = '更新中...';
-        }
+        if (state.mainItems.length === 0) renderSkeleton();
+        else if (force) els.updateLabel.textContent = '更新中...';
       }
 
       try {
@@ -1113,22 +1462,14 @@
           throw new Error(data.message || '讀取失敗');
         }
 
-        if (state.accessKey) {
-          saveKey(state.accessKey);
-        }
+        if (state.accessKey) saveKey(state.accessKey);
         showMain();
         applyPayload(data);
-        if (force) {
-          showToast('已更新至最新庫存');
-        }
+        if (force) showToast('已更新至最新庫存');
       } catch (err) {
         const msg = err && err.message ? err.message : '網路連線異常';
-        if (fromAuthForm) {
-          els.authError.textContent = msg;
-        } else {
-          showMain();
-          renderError(msg);
-        }
+        if (fromAuthForm) els.authError.textContent = msg;
+        else { showMain(); renderError(msg); }
       } finally {
         state.loading = false;
         els.refreshBtn.classList.remove('spinning');
@@ -1141,12 +1482,8 @@
       if (!liffId || typeof window.liff === 'undefined') return;
       try {
         await window.liff.init({ liffId: liffId });
-        if (window.liff.isLoggedIn()) {
-          state.idToken = window.liff.getIDToken() || '';
-        }
-      } catch (_) {
-        // 於一般瀏覽器測試或尚未設定完成時略過，改走通關碼模式
-      }
+        if (window.liff.isLoggedIn()) state.idToken = window.liff.getIDToken() || '';
+      } catch (_) {}
     }
 
     function bindEvents() {
@@ -1163,9 +1500,7 @@
       });
 
       els.searchInput.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') {
-          els.searchInput.blur(); // 手機按下搜尋鍵收起鍵盤，方便看結果
-        }
+        if (e.key === 'Enter') els.searchInput.blur();
       });
 
       els.clearBtn.addEventListener('click', function () {
@@ -1202,6 +1537,18 @@
       });
 
       els.contentArea.addEventListener('click', function (e) {
+        const addBtn = e.target.closest('.cart-add-btn');
+        if (addBtn) {
+          e.stopPropagation();
+          const p = addBtn.dataset.addPart;
+          const n = addBtn.dataset.addName || '';
+          const existing = state.cart.find(function (c) { return c.p === p; });
+          if (existing) existing.q += 1;
+          else state.cart.push({ p: p, n: n, q: 1 });
+          updateCartBar();
+          showToast('已加入 ' + p);
+          return;
+        }
         const copyBtn = e.target.closest('.copy-btn');
         if (copyBtn) {
           e.stopPropagation();
@@ -1232,13 +1579,126 @@
         }
       });
 
+      document.getElementById('openCartBtn').addEventListener('click', function () {
+        renderCartModal();
+        els.cartModal.classList.remove('hidden');
+      });
+      document.getElementById('closeCartBtn').addEventListener('click', function () {
+        els.cartModal.classList.add('hidden');
+      });
+      document.getElementById('openMyHoldsBtn').addEventListener('click', function () {
+        renderMyHoldsModal();
+        els.holdsModal.classList.remove('hidden');
+      });
+      document.getElementById('closeHoldsBtn').addEventListener('click', function () {
+        els.holdsModal.classList.add('hidden');
+      });
+
+      els.cartItemsWrap.addEventListener('click', function (e) {
+        const dec = e.target.closest('[data-cart-dec]');
+        const inc = e.target.closest('[data-cart-inc]');
+        if (dec) {
+          const i = Number(dec.dataset.cartDec);
+          state.cart[i].q -= 1;
+          if (state.cart[i].q <= 0) state.cart.splice(i, 1);
+        } else if (inc) {
+          state.cart[Number(inc.dataset.cartInc)].q += 1;
+        }
+        renderCartModal();
+        updateCartBar();
+      });
+
+      document.getElementById('submitCartBtn').addEventListener('click', async function () {
+        const sales = document.getElementById('salesInput').value.trim();
+        const cust = document.getElementById('custInput').value.trim();
+        const note = document.getElementById('noteInput').value.trim();
+        const discount = document.getElementById('discountInput').value.trim();
+        if (!sales || !cust) { showToast('請先填寫業務姓名與客戶代碼'); return; }
+        if (state.cart.length === 0 && !note) { showToast('請加入現貨料號或填寫完整訂單品項'); return; }
+
+        state.salesName = sales;
+        try { localStorage.setItem(SALES_NAME_KEY, sales); } catch (_) {}
+
+        const btn = this;
+        btn.disabled = true;
+        btn.textContent = '登記中...';
+        try {
+          const res = await fetch(CONFIG.GAS_API_URL.trim(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'reserve',
+              key: state.accessKey,
+              idToken: state.idToken,
+              sales: sales,
+              customer: cust,
+              note: note + (discount ? '（' + discount + '）' : ''),
+              items: state.cart,
+            }),
+            redirect: 'follow',
+          });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.message || '登記失敗');
+
+          let msg = '【' + cust + ' 新下單｜' + sales + '】\n';
+          if (note) msg += '完整品項：' + note + '\n';
+          if (discount) msg += '折扣／備註：' + discount + '\n';
+          if (state.cart.length > 0) {
+            msg += '\n📦 系統已登記現貨留貨（' + data.time + '）：\n';
+            msg += state.cart.map(function (it) { return '• ' + it.p + ' x' + it.q; }).join('\n') + '\n';
+            msg += '⚠️ 未列於上方的品項代表無現貨，請助理協助掛缺。';
+          } else {
+            msg += '\n⚠️ 本單目前無現貨，請助理協助掛缺。';
+          }
+
+          await copyText(msg, '留貨完成並已複製下單文案');
+          state.cart = [];
+          document.getElementById('noteInput').value = '';
+          document.getElementById('discountInput').value = '';
+          els.cartModal.classList.add('hidden');
+          applyPayload({ u: state.updatedDate, f: state.fetchedAt, m: state.mainItems, c: state.consignItems, h: data.h });
+        } catch (err) {
+          showToast(err.message || '連線失敗');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '確認留貨並複製下單文案';
+        }
+      });
+
+      els.myHoldsWrap.addEventListener('click', async function (e) {
+        const btn = e.target.closest('.cancel-hold-btn');
+        if (!btn) return;
+        if (!confirm('確定要取消 ' + btn.dataset.cancelPart + ' 的留貨嗎？')) return;
+        btn.disabled = true;
+        try {
+          const res = await fetch(CONFIG.GAS_API_URL.trim(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'cancel',
+              key: state.accessKey,
+              idToken: state.idToken,
+              orderId: btn.dataset.cancelId,
+              partNo: btn.dataset.cancelPart,
+            }),
+            redirect: 'follow',
+          });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.message || '取消失敗');
+          applyPayload({ u: state.updatedDate, f: state.fetchedAt, m: state.mainItems, c: state.consignItems, h: data.h });
+          renderMyHoldsModal();
+          showToast('已取消留貨');
+        } catch (err) {
+          showToast(err.message || '取消失敗');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
       els.authForm.addEventListener('submit', function (e) {
         e.preventDefault();
         const val = els.authInput.value.trim();
-        if (!val) {
-          els.authError.textContent = '請輸入通關碼。';
-          return;
-        }
+        if (!val) { els.authError.textContent = '請輸入通關碼。'; return; }
         els.authError.textContent = '';
         state.accessKey = val;
         fetchInventory(false, true);
