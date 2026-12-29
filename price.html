@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Fi EXHAUST 價格表｜手機報價卡</title>
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
     :root {
@@ -12,7 +13,6 @@
       --ink: #111827;
       --muted: #6b7280;
       --line: #e5e7eb;
-      --accent: #111827;
       --red: #dc2626;
       --green: #16a34a;
     }
@@ -28,8 +28,7 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(255,255,255,.96);
-      backdrop-filter: blur(8px);
+      background: rgba(255,255,255,.97);
       border-bottom: 1px solid var(--line);
       padding: 10px 12px;
     }
@@ -48,6 +47,7 @@
       border: 1px solid var(--line);
       color: var(--ink);
       background: #fff;
+      white-space: nowrap;
     }
     .nav-link.active {
       background: var(--ink);
@@ -58,13 +58,15 @@
       margin-left: auto;
       font-size: 11px;
       color: var(--muted);
+      white-space: nowrap;
     }
     .controls {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
-    select, input {
+    .topbar select,
+    .topbar input[type="search"] {
       width: 100%;
       padding: 9px 10px;
       border: 1px solid var(--line);
@@ -77,17 +79,27 @@
     .toggles {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 8px;
-      font-size: 12px;
-      color: var(--muted);
+      gap: 16px;
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--ink);
     }
     .toggles label {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       cursor: pointer;
       user-select: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .toggles input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      min-width: 18px;
+      margin: 0;
+      flex: 0 0 auto;
+      accent-color: var(--ink);
     }
     .container {
       max-width: 520px;
@@ -209,6 +221,39 @@
       pointer-events: none;
     }
     .toast.show { opacity: 1; }
+    .img-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.78);
+      z-index: 120;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      gap: 12px;
+    }
+    .img-modal.open { display: flex; }
+    .img-modal img {
+      max-width: 100%;
+      max-height: 75vh;
+      border-radius: 10px;
+      background: #fff;
+    }
+    .img-modal-tip {
+      color: #fff;
+      font-size: 13px;
+      text-align: center;
+    }
+    .img-modal-close {
+      padding: 9px 20px;
+      border-radius: 8px;
+      border: none;
+      background: #fff;
+      color: #111827;
+      font-weight: 700;
+      font-size: 14px;
+    }
   </style>
 </head>
 <body>
@@ -237,11 +282,17 @@
     <div class="empty">正在讀取價格表...</div>
   </main>
 
+  <div id="imgModal" class="img-modal">
+    <img id="previewImg" alt="報價圖預覽" />
+    <div class="img-modal-tip">長按上方圖片即可「儲存影像」或傳送給客戶</div>
+    <button id="closeImgModal" class="img-modal-close" type="button">關閉</button>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script>
-    // 換成你原本庫存查詢的 GAS Web App 網址（不要加 ?action=prices）
     const API_URL = 'https://script.google.com/macros/s/AKfycbwjrPJ1n1nKGSaRPfXsAVCsWbEzmtmyVzX2esJlWTzcITwBYeTauArH3e2rwIlT4rAy4w/exec';
+    const LIFF_ID = ''; // 若有獨立 LIFF ID 可填入；留空則直接走原本網頁環境
     const CACHE_KEY = 'fi_price_cache_v1';
 
     let models = [];
@@ -252,6 +303,8 @@
     const showPart = document.getElementById('showPartToggle');
     const showNote = document.getElementById('showNoteToggle');
     const metaTime = document.getElementById('metaTime');
+    const imgModal = document.getElementById('imgModal');
+    const previewImg = document.getElementById('previewImg');
 
     function showToast(msg) {
       const t = document.getElementById('toast');
@@ -392,19 +445,63 @@
         const target = card.querySelector('.shot-area');
         showToast('正在產生圖片...');
         const canvas = await html2canvas(target, { scale: 2, backgroundColor: '#ffffff' });
-        const a = document.createElement('a');
-        const name = (window.__filteredModels[Number(shotBtn.dataset.shot)]?.m || 'quote')
-          .replace(/[^\w\-]+/g, '_').slice(0, 40);
-        a.download = `${name}.png`;
-        a.href = canvas.toDataURL('image/png');
-        a.click();
-        showToast('已下載報價圖');
+        const fileName = ((window.__filteredModels[Number(shotBtn.dataset.shot)]?.m || 'quote')
+          .replace(/[^\w\-]+/g, '_').slice(0, 40) || 'quote') + '.png';
+
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        if (!blob) {
+          showToast('產圖失敗');
+          return;
+        }
+
+        // 1. 優先走手機系統分享（iOS / Android 可直接存相簿或傳 LINE）
+        const file = new File([blob], fileName, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title: fileName });
+            showToast('已開啟儲存／分享選單');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+
+        // 2. 桌機走一般下載
+        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+        if (!isMobile) {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.download = fileName;
+          a.href = url;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 3000);
+          showToast('已下載報價圖');
+          return;
+        }
+
+        // 3. LINE 內建瀏覽器無法直接存檔時，開全螢幕預覽讓使用者長按儲存
+        previewImg.src = URL.createObjectURL(blob);
+        imgModal.classList.add('open');
+      }
+    });
+
+    document.getElementById('closeImgModal').addEventListener('click', () => {
+      imgModal.classList.remove('open');
+      if (previewImg.src) {
+        URL.revokeObjectURL(previewImg.src);
+        previewImg.src = '';
       }
     });
 
     [brandSel, srcSel, showPart, showNote].forEach(el => el.addEventListener('change', render));
     searchInp.addEventListener('input', render);
-    loadPrices();
+
+    (async () => {
+      if (LIFF_ID && window.liff) {
+        try { await liff.init({ liffId: LIFF_ID }); } catch (_) {}
+      }
+      loadPrices();
+    })();
   </script>
 </body>
 </html>
