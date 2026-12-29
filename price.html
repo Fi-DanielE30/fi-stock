@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fi EXHAUST 價格表｜手機報價卡</title>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --card: #ffffff;
+      --ink: #111827;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --accent: #111827;
+      --red: #dc2626;
+      --green: #16a34a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255,255,255,.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 12px;
+    }
+    .nav-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .nav-link {
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      background: #fff;
+    }
+    .nav-link.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .meta-time {
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    select, input {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .search-full { grid-column: 1 / -1; }
+    .toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .toggles label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .container {
+      max-width: 520px;
+      margin: 12px auto 36px;
+      padding: 0 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card-wrap {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0,0,0,.04);
+    }
+    .shot-area {
+      background: #ffffff;
+      padding-bottom: 10px;
+    }
+    .model-head {
+      background: #111827;
+      color: #ffffff;
+      padding: 12px 14px;
+    }
+    .model-brand {
+      font-size: 10px;
+      letter-spacing: .08em;
+      opacity: .72;
+      text-transform: uppercase;
+    }
+    .model-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-top: 2px;
+    }
+    .sec-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--red);
+      padding: 10px 14px 4px;
+      border-top: 1px dashed var(--line);
+      margin-top: 4px;
+    }
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 9px 14px;
+      border-bottom: 1px solid #f1f3f5;
+    }
+    .item-row:last-child { border-bottom: none; }
+    .item-desc {
+      font-size: 13.5px;
+      line-height: 1.4;
+      color: var(--ink);
+      flex: 1;
+    }
+    .item-part {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      word-break: break-all;
+    }
+    .item-note {
+      font-size: 11px;
+      color: #b45309;
+      margin-top: 2px;
+    }
+    .item-price {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      color: var(--ink);
+    }
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #fafafa;
+      border-top: 1px solid var(--line);
+    }
+    .btn {
+      flex: 1;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn.primary {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+    }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 16px;
+      font-size: 14px;
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      background: rgba(17,24,39,.92);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      z-index: 99;
+      opacity: 0;
+      transition: opacity .2s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="nav-row">
+      <a class="nav-link" href="./index.html">庫存查詢</a>
+      <a class="nav-link active" href="./price.html">價格表</a>
+      <span id="metaTime" class="meta-time">載入中...</span>
+    </div>
+    <div class="controls">
+      <select id="brandSelect"><option value="">全部品牌</option></select>
+      <select id="srcSelect">
+        <option value="">新舊表全部</option>
+        <option value="NEW">新價格表</option>
+        <option value="OLD">舊價格表</option>
+      </select>
+      <input id="searchInput" class="search-full" type="search" placeholder="搜尋車型或品項（例如：RS3 8Y、S5 B10、DBX）" />
+    </div>
+    <div class="toggles">
+      <label><input id="showPartToggle" type="checkbox" /> 顯示料號</label>
+      <label><input id="showNoteToggle" type="checkbox" /> 顯示內部備註</label>
+    </div>
+  </div>
+
+  <main id="list" class="container">
+    <div class="empty">正在讀取價格表...</div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // 換成你原本庫存查詢的 GAS Web App 網址（不要加 ?action=prices）
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwjrPJ1n1nKGSaRPfXsAVCsWbEzmtmyVzX2esJlWTzcITwBYeTauArH3e2rwIlT4rAy4w/exec';
+    const CACHE_KEY = 'fi_price_cache_v1';
+
+    let models = [];
+    const listEl = document.getElementById('list');
+    const brandSel = document.getElementById('brandSelect');
+    const srcSel = document.getElementById('srcSelect');
+    const searchInp = document.getElementById('searchInput');
+    const showPart = document.getElementById('showPartToggle');
+    const showNote = document.getElementById('showNoteToggle');
+    const metaTime = document.getElementById('metaTime');
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function fmtPrice(v, isPlus) {
+      if (typeof v === 'number') {
+        const num = '$' + v.toLocaleString('en-US');
+        return isPlus ? '+' + num : num;
+      }
+      return String(v || 'Ask');
+    }
+
+    function initBrands() {
+      const cur = brandSel.value;
+      const brands = [...new Set(models.map(m => m.b).filter(Boolean))].sort();
+      brandSel.innerHTML = '<option value="">全部品牌</option>' +
+        brands.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
+      if (brands.includes(cur)) brandSel.value = cur;
+    }
+
+    function render() {
+      const b = brandSel.value;
+      const s = srcSel.value;
+      const q = searchInp.value.trim().toLowerCase();
+      const incPart = showPart.checked;
+      const incNote = showNote.checked;
+
+      const filtered = models.filter(m => {
+        if (b && m.b !== b) return false;
+        if (s && m.s !== s) return false;
+        if (!q) return true;
+        const hay = (m.b + ' ' + m.m + ' ' + m.it.map(i => i.p + ' ' + i.d).join(' ')).toLowerCase();
+        return q.split(/\s+/).every(tok => hay.includes(tok));
+      }).slice(0, 40);
+
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="empty">找不到符合的車型，請換個關鍵字。</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((m, idx) => {
+        let upgradeShown = false;
+        const rowsHtml = m.it.map(it => {
+          let prefix = '';
+          if (it.u && !upgradeShown) {
+            upgradeShown = true;
+            prefix = '<div class="sec-label">Tip / Remote Upgrade Price</div>';
+          }
+          return prefix + `
+            <div class="item-row">
+              <div class="item-desc">
+                <div>${esc(it.d || it.p)}</div>
+                ${incPart && it.p ? `<div class="item-part">${esc(it.p)}</div>` : ''}
+                ${incNote && it.n ? `<div class="item-note">內部：${esc(it.n)}</div>` : ''}
+              </div>
+              <div class="item-price">${esc(fmtPrice(it.v, !!it.pl))}</div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <article class="card-wrap" data-idx="${idx}">
+            <div class="shot-area">
+              <div class="model-head">
+                <div class="model-brand">${esc(m.b)} · ${esc(m.s)}</div>
+                <div class="model-title">${esc(m.m)}</div>
+              </div>
+              ${rowsHtml}
+            </div>
+            <div class="card-actions">
+              <button class="btn" type="button" data-copy="${idx}">複製文字</button>
+              <button class="btn primary" type="button" data-shot="${idx}">下載報價圖</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      window.__filteredModels = filtered;
+    }
+
+    async function loadPrices() {
+      try {
+        const cached = sessionStorage.getItem(CACHE_KEY);
+        if (cached) {
+          const d = JSON.parse(cached);
+          models = d.models || [];
+          metaTime.textContent = '快取 ' + (d.u || '');
+          initBrands();
+          render();
+        }
+      } catch (_) {}
+
+      try {
+        const res = await fetch(API_URL + '?action=prices');
+        const data = await res.json();
+        if (!data.ok) throw new Error('API error');
+        models = data.models || [];
+        metaTime.textContent = '更新 ' + (data.u || '');
+        try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (_) {}
+        initBrands();
+        render();
+      } catch (err) {
+        if (!models.length) {
+          listEl.innerHTML = '<div class="empty">讀取價格表失敗，請確認 GAS 網址與權限。</div>';
+        }
+      }
+    }
+
+    listEl.addEventListener('click', async e => {
+      const copyBtn = e.target.closest('[data-copy]');
+      if (copyBtn) {
+        const m = window.__filteredModels[Number(copyBtn.dataset.copy)];
+        if (!m) return;
+        const lines = [m.m];
+        m.it.forEach(it => {
+          const partStr = showPart.checked && it.p ? ` [${it.p}]` : '';
+          lines.push(`- ${it.d || it.p}${partStr}: ${fmtPrice(it.v, !!it.pl)}`);
+        });
+        await navigator.clipboard.writeText(lines.join('\n'));
+        showToast('已複製報價文字');
+        return;
+      }
+
+      const shotBtn = e.target.closest('[data-shot]');
+      if (shotBtn) {
+        const card = shotBtn.closest('.card-wrap');
+        const target = card.querySelector('.shot-area');
+        showToast('正在產生圖片...');
+        const canvas = await html2canvas(target, { scale: 2, backgroundColor: '#ffffff' });
+        const a = document.createElement('a');
+        const name = (window.__filteredModels[Number(shotBtn.dataset.shot)]?.m || 'quote')
+          .replace(/[^\w\-]+/g, '_').slice(0, 40);
+        a.download = `${name}.png`;
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+        showToast('已下載報價圖');
+      }
+    });
+
+    [brandSel, srcSel, showPart, showNote].forEach(el => el.addEventListener('change', render));
+    searchInp.addEventListener('input', render);
+    loadPrices();
+  </script>
+</body>
+</html>
